@@ -1859,6 +1859,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TurretEnemy
   maxHealth: 3
   fireRate: 1
+  detectionRange: 10
 --- !u!61 &1588471306
 BoxCollider2D:
   m_ObjectHideFlags: 0
