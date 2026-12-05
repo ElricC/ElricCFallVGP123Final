@@ -10,9 +10,31 @@ public class GameManager : MonoBehaviour
     private static GameManager instance;
     public static GameManager Instance => instance;
     #endregion
+    public enum GameState
+    {
+        MainMenu,
+        Playing,
+        GameOver
+    }
+
+    public void StartNewGame()
+    {
+        // Reset player stats
+        _lives = 3;
+        _score = 0;
+
+        OnLivesChanged?.Invoke(_lives);
+
+        currentState = GameState.Playing;
+
+        // Load the game scene
+        SceneManager.LoadScene("Game");
+    }
+
+    public GameState currentState = GameState.MainMenu;
 
     #region Lives and Score
-    
+
     public UnityEvent<int> OnLivesChanged = new UnityEvent<int>();
     public int maxLives = 9;
     private int _lives = 3;
@@ -25,7 +47,7 @@ public class GameManager : MonoBehaviour
             {
                 _lives = maxLives;
             }
-            else if (value < 0)
+            else if (value <= 0)
             {
                 _lives = 0;
                 GameOver();
@@ -91,10 +113,11 @@ public class GameManager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            string curSceneName = SceneManager.GetActiveScene().name;
-            string sceneToLoad = (curSceneName == "Title") ? "Game" : "Title";
-
-            SceneManager.LoadScene(sceneToLoad);
+            if (currentState == GameState.GameOver)
+            {
+                currentState = GameState.MainMenu;
+                SceneManager.LoadScene("Title");
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.J))
@@ -102,6 +125,8 @@ public class GameManager : MonoBehaviour
             lives++;
         }
     }
+
+
 
     public void SpawnPlayer(Vector3 pos)
     {
@@ -118,7 +143,10 @@ public class GameManager : MonoBehaviour
     private void GameOver()
     {
         Debug.Log("Game Over Triggered");
-        //game over scene switching logic can happen here
+
+        currentState = GameState.GameOver;
+
+        SceneManager.LoadScene("GameOver");
     }
 
     private void Respawn()

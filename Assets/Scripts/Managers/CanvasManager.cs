@@ -33,7 +33,7 @@ public class CanvasManager : MonoBehaviour
     void Start()
     {
         if (startButton)
-            startButton.onClick.AddListener(() => SceneManager.LoadScene("Game"));
+            startButton.onClick.AddListener(() => GameManager.Instance.StartNewGame());
         if (settingsButton)
             settingsButton.onClick.AddListener(() => SetMenu(MenuType.SettingsMenu));
         if (quitButton)
