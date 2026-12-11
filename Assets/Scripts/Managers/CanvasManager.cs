@@ -42,8 +42,13 @@ public class CanvasManager : MonoBehaviour
             backButton.onClick.AddListener(() => SetMenu(MenuType.MainMenu));
         if (resumeButton)
             resumeButton.onClick.AddListener(() => SetMenu(MenuType.None));
+
         if (mainMenuButton)
-            mainMenuButton.onClick.AddListener(() => SceneManager.LoadScene("Title"));
+            mainMenuButton.onClick.AddListener(() =>
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene("Title");
+            });
 
         if (livesText)
         {
@@ -72,11 +77,11 @@ public class CanvasManager : MonoBehaviour
 
     void QuitButtonClicked()
     {
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
-        #else
+#else
         Application.Quit();
-        #endif
+#endif
     }
 
     private void OnDestroy()
@@ -102,5 +107,8 @@ public class CanvasManager : MonoBehaviour
         if (mainMenu) mainMenu.SetActive(type == MenuType.MainMenu);
         if (settingsMenu) settingsMenu.SetActive(type == MenuType.SettingsMenu);
         if (pauseMenu) pauseMenu.SetActive(type == MenuType.PauseMenu);
+
+        Time.timeScale = type == MenuType.PauseMenu ? 0f : 1f;
     }
+
 }

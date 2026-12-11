@@ -19,6 +19,8 @@ public class GameManager : MonoBehaviour
 
     public void StartNewGame()
     {
+        Time.timeScale = 1f;
+
         // Reset player stats
         _lives = 3;
         _score = 0;
