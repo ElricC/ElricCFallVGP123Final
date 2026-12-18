@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     private static GameManager instance;
     public static GameManager Instance => instance;
     #endregion
+
     public enum GameState
     {
         MainMenu,
@@ -28,6 +29,12 @@ public class GameManager : MonoBehaviour
         OnLivesChanged?.Invoke(_lives);
 
         currentState = GameState.Playing;
+
+        // Stop Title music and start Gameplay track
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMusic(AudioManager.Instance.gameplayMusic);
+        }
 
         // Load the game scene
         SceneManager.LoadScene("Game");
@@ -52,11 +59,19 @@ public class GameManager : MonoBehaviour
             else if (value <= 0)
             {
                 _lives = 0;
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlaySFX(AudioManager.Instance.playerDeathSFX);
+                }
                 GameOver();
             }
             else if (_lives > value)
             {
                 _lives = value;
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlaySFX(AudioManager.Instance.playerDeathSFX);
+                }
                 Respawn();
             }
             else
@@ -87,12 +102,6 @@ public class GameManager : MonoBehaviour
 
     private Vector3 currentCheckpoint;
 
-    //EVENT DRIVEN PROGRAMMING: paradigm which allows the flow of the program to be determined by events rather than a linear sequence of instructions. Allows for more flexibility and responsiveness in a program as it can react to events as they happen rather than waiting for a specific point in code to execute.  Events are the backbone of the observer pattern.
-
-    //Observer pattern: The subject (object) maintains a list of dependants that will be notified once a specfic event occurs.  This can decouple the caller from the objects requiring it because the subject doesn't need to care about what the dependants are doing.
-
-    //delegates are a type that represents a method or a function with a specific parameter list.
-
     public delegate void PlayerStateDelegate(PlayerController player);
     public event PlayerStateDelegate OnPlayerSpawned;
     public event PlayerStateDelegate OnPlayerRespawned;
@@ -101,7 +110,6 @@ public class GameManager : MonoBehaviour
     {
         if (instance == null)
         {
-            //we are the first gamemanager object that has appeared in the game
             instance = this;
             DontDestroyOnLoad(this);
             return;
@@ -110,7 +118,17 @@ public class GameManager : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Update is called once per frame
+    void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+    void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "Title" && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMusic(AudioManager.Instance.titleMusic);
+        }
+    }
+
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -127,8 +145,6 @@ public class GameManager : MonoBehaviour
             lives++;
         }
     }
-
-
 
     public void SpawnPlayer(Vector3 pos)
     {
@@ -147,6 +163,12 @@ public class GameManager : MonoBehaviour
         Debug.Log("Game Over Triggered");
 
         currentState = GameState.GameOver;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopMusic();
+            AudioManager.Instance.PlaySFX(AudioManager.Instance.gameOverSFX);
+        }
 
         SceneManager.LoadScene("GameOver");
     }
